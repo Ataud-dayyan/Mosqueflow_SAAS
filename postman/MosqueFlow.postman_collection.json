@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "MosqueFlow SaaS API Collection",
+    "description": "Beginner-friendly Postman collection for all 5 MosqueFlow Spring Boot microservices.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth-Service (8081)",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Zayd Ahmad\",\n  \"email\": \"zayd@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"MEMBER\"\n}"
+            },
+            "url": "http://localhost:8081/api/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mosqueflow.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "http://localhost:8081/api/auth/login"
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/auth/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Member-Service (8082)",
+      "item": [
+        {
+          "name": "Get All Members",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/api/members"
+          }
+        },
+        {
+          "name": "Create Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Mariam Yusuf\",\n  \"email\": \"mariam@example.com\",\n  \"phone\": \"+1-555-0144\",\n  \"address\": \"22 Peace Rd\",\n  \"departmentId\": 2\n}"
+            },
+            "url": "http://localhost:8082/api/members"
+          }
+        },
+        {
+          "name": "Get All Departments",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/api/departments"
+          }
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Media & Dawah\",\n  \"description\": \"Livestreaming khutbahs and social outreach\",\n  \"leadName\": \"Hassan Ali\"\n}"
+            },
+            "url": "http://localhost:8082/api/departments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Donation-Service (8083)",
+      "item": [
+        {
+          "name": "Get All Donations",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/api/donations"
+          }
+        },
+        {
+          "name": "Get Donation Summary",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8083/api/donations/summary"
+          }
+        },
+        {
+          "name": "Make a Donation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donorName\": \"Amina Ibrahim\",\n  \"donorEmail\": \"amina@example.com\",\n  \"amount\": 150.00,\n  \"category\": \"ZAKAT\",\n  \"paymentMethod\": \"CARD\",\n  \"note\": \"Monthly community support\"\n}"
+            },
+            "url": "http://localhost:8083/api/donations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Event-Service (8084)",
+      "item": [
+        {
+          "name": "Get All Events",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8084/api/events"
+          }
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Community Iftar Dinner\",\n  \"description\": \"Open community dinner for all families.\",\n  \"eventDate\": \"2026-03-15\",\n  \"eventTime\": \"18:30\",\n  \"location\": \"Mosque Banquet Hall\",\n  \"departmentName\": \"Charity & Welfare\"\n}"
+            },
+            "url": "http://localhost:8084/api/events"
+          }
+        },
+        {
+          "name": "RSVP to Event (ID 1)",
+          "request": {
+            "method": "POST",
+            "url": "http://localhost:8084/api/events/1/rsvp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Notification-Service (8085)",
+      "item": [
+        {
+          "name": "Get All Announcements",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8085/api/notifications"
+          }
+        },
+        {
+          "name": "Post Announcement",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Eid Prayer Times\",\n  \"message\": \"First Eid prayer will be at 7:30 AM and second at 9:00 AM.\",\n  \"type\": \"ANNOUNCEMENT\"\n}"
+            },
+            "url": "http://localhost:8085/api/notifications"
+          }
+        },
+        {
+          "name": "Mark Notification as Read (ID 1)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:8085/api/notifications/1/read"
+          }
+        }
+      ]
+    }
+  ]
+}
