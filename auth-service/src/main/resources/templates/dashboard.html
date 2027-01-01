@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — MosqueFlow SaaS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Assalamu Alaikum, <strong th:text="${user.fullName}">User</strong>! Here is what's happening at your mosque.</p>
+            </div>
+            <button class="btn btn-outline" onclick="loadDashboard()">↻ Refresh</button>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Members</span>
+                <h2 id="stat-members">0</h2>
+                <small>Active directory</small>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Donations</span>
+                <h2 id="stat-donations">$0.00</h2>
+                <small id="stat-donation-count">0 contributions</small>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Upcoming Events</span>
+                <h2 id="stat-events">0</h2>
+                <small>Scheduled programs</small>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Announcements</span>
+                <h2 id="stat-notifications">0</h2>
+                <small>Unread updates</small>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Microservices Status</h3>
+            <p class="muted">All 5 Spring Boot services run independently on ports 8081–8085.</p>
+            <div class="service-pills">
+                <span class="pill online" id="svc-auth">Auth &amp; Web (:8081)</span>
+                <span class="pill" id="svc-member">Member (:8082)</span>
+                <span class="pill" id="svc-donation">Donation (:8083)</span>
+                <span class="pill" id="svc-event">Event (:8084)</span>
+                <span class="pill" id="svc-notification">Notification (:8085)</span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/api.js}"></script>
+<script>
+    async function loadDashboard() {
+        try {
+            const members = await apiRequest(`${API.MEMBER}/members`);
+            document.getElementById("stat-members").textContent = members.length;
+            document.getElementById("svc-member").className = "pill online";
+        } catch {
+            document.getElementById("svc-member").className = "pill offline";
+        }
+
+        try {
+            const summary = await apiRequest(`${API.DONATION}/summary`);
+            document.getElementById("stat-donations").textContent = `$${Number(summary.totalAmount || 0).toFixed(2)}`;
+            document.getElementById("stat-donation-count").textContent = `${summary.donationCount || 0} contributions`;
+            document.getElementById("svc-donation").className = "pill online";
+        } catch {
+            document.getElementById("svc-donation").className = "pill offline";
+        }
+
+        try {
+            const events = await apiRequest(API.EVENT);
+            document.getElementById("stat-events").textContent = events.length;
+            document.getElementById("svc-event").className = "pill online";
+        } catch {
+            document.getElementById("svc-event").className = "pill offline";
+        }
+
+        try {
+            const list = await apiRequest(API.NOTIFICATION);
+            document.getElementById("stat-notifications").textContent = list.filter(n => !n.read).length;
+            document.getElementById("svc-notification").className = "pill online";
+        } catch {
+            document.getElementById("svc-notification").className = "pill offline";
+        }
+    }
+    window.addEventListener("DOMContentLoaded", loadDashboard);
+</script>
+</body>
+</html>

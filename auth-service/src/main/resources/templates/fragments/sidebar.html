@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activePage)" class="sidebar">
+    <div class="sidebar-brand">
+        <span class="brand-icon-sm">🕌</span>
+        <div>
+            <h2>MosqueFlow</h2>
+            <small>Al-Noor Mosque</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a th:href="@{/dashboard}" class="nav-item" th:classappend="${activePage == 'dashboard'} ? ' active'">📊 Dashboard</a>
+        <a th:href="@{/members}" class="nav-item" th:classappend="${activePage == 'members'} ? ' active'">👥 Members &amp; Depts</a>
+        <a th:href="@{/donations}" class="nav-item" th:classappend="${activePage == 'donations'} ? ' active'">💚 Online Giving</a>
+        <a th:href="@{/events}" class="nav-item" th:classappend="${activePage == 'events'} ? ' active'">📅 Events &amp; Programs</a>
+        <a th:href="@{/notifications}" class="nav-item" th:classappend="${activePage == 'notifications'} ? ' active'">🔔 Announcements</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-badge">
+            <strong th:text="${user.fullName}">User</strong>
+            <span th:text="${user.role}" class="role-pill">MEMBER</span>
+        </div>
+        <a th:href="@{/logout}" class="btn btn-outline btn-full" style="display:block;text-align:center;text-decoration:none;">Sign Out</a>
+    </div>
+</aside>
+</body>
+</html>

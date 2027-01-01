@@ -22,3 +22,11 @@ async function apiRequest(url, options = {}) {
     }
     return data;
 }
+
+function showToast(msg) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove("hidden");
+    setTimeout(() => toast.classList.add("hidden"), 3000);
+}

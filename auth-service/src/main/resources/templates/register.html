@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — MosqueFlow SaaS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand-header">
+            <div class="brand-icon">🕌</div>
+            <h1>MosqueFlow</h1>
+            <p>Create Your MosqueFlow Account</p>
+        </div>
+
+        <div class="auth-tabs">
+            <a th:href="@{/login}" class="tab-btn" style="text-align:center;text-decoration:none;">Sign In</a>
+            <a th:href="@{/register}" class="tab-btn active" style="text-align:center;text-decoration:none;">Register</a>
+        </div>
+
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+        <form th:action="@{/register}" method="post">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" placeholder="e.g. Yusuf Ali" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="yusuf@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Create a password" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option value="MEMBER">Member</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

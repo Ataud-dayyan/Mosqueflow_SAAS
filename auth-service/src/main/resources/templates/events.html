@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events &amp; Programs — MosqueFlow SaaS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('events')}"></aside>
+
+    <main class="main-content">
+        <div id="toast" class="toast hidden"></div>
+
+        <header class="page-header">
+            <div>
+                <h1>Events &amp; Programs</h1>
+                <p>Schedule Jumuah, classes, and community gatherings (Event-Service :8084).</p>
+            </div>
+        </header>
+
+        <div class="card">
+            <h3>Create New Event</h3>
+            <form id="event-form" class="form-grid" onsubmit="handleAddEvent(event)">
+                <div class="form-group">
+                    <label>Event Title</label>
+                    <input type="text" id="evt-title" placeholder="e.g. Community Iftar" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="evt-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="evt-time" required>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="evt-location" placeholder="Main Prayer Hall" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" id="evt-dept" placeholder="e.g. Youth Wing">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="evt-desc" placeholder="Brief event details">
+                </div>
+                <div class="form-group form-actions">
+                    <button type="submit" class="btn btn-primary">Publish Event</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="events-grid" class="cards-grid"></div>
+    </main>
+</div>
+
+<script th:src="@{/js/api.js}"></script>
+<script>
+    async function loadEvents() {
+        try {
+            const events = await apiRequest(API.EVENT);
+            document.getElementById("events-grid").innerHTML = events.map(ev => `
+                <div class="event-card">
+                    <div class="card-header-row">
+                        <span class="badge">${ev.departmentName || "General"}</span>
+                        <button class="btn btn-danger" onclick="deleteEvent(${ev.id})">Delete</button>
+                    </div>
+                    <h3>${ev.title}</h3>
+                    <p class="muted">${ev.description || ""}</p>
+                    <div class="event-meta">📅 ${ev.eventDate} at ${ev.eventTime}</div>
+                    <div class="event-meta">📍 ${ev.location}</div>
+                    <div class="event-footer">
+                        <span>👥 <strong>${ev.attendeesCount}</strong> attending</span>
+                        <button class="btn btn-primary btn-sm" onclick="rsvpEvent(${ev.id})">+ RSVP</button>
+                    </div>
+                </div>
+            `).join("");
+        } catch {
+            showToast("Could not load events. Start event-service (:8084).");
+        }
+    }
+
+    async function handleAddEvent(e) {
+        e.preventDefault();
+        const payload = {
+            title: document.getElementById("evt-title").value,
+            eventDate: document.getElementById("evt-date").value,
+            eventTime: document.getElementById("evt-time").value,
+            location: document.getElementById("evt-location").value,
+            departmentName: document.getElementById("evt-dept").value || "General",
+            description: document.getElementById("evt-desc").value
+        };
+        try {
+            await apiRequest(API.EVENT, { method: "POST", body: JSON.stringify(payload) });
+            e.target.reset();
+            showToast("Event published!");
+            loadEvents();
+        } catch (err) { showToast("Error: " + err.message); }
+    }
+
+    async function rsvpEvent(id) {
+        try {
+            await apiRequest(`${API.EVENT}/${id}/rsvp`, { method: "POST" });
+            showToast("RSVP confirmed!");
+            loadEvents();
+        } catch (err) { showToast("Error: " + err.message); }
+    }
+
+    async function deleteEvent(id) {
+        try {
+            await apiRequest(`${API.EVENT}/${id}`, { method: "DELETE" });
+            showToast("Event deleted");
+            loadEvents();
+        } catch (err) { showToast("Error: " + err.message); }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadEvents);
+</script>
+</body>
+</html>

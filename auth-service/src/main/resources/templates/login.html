@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — MosqueFlow SaaS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="brand-header">
+            <div class="brand-icon">🕌</div>
+            <h1>MosqueFlow</h1>
+            <p>Mosque Management SaaS Portal</p>
+        </div>
+
+        <div class="auth-tabs">
+            <a th:href="@{/login}" class="tab-btn active" style="text-align:center;text-decoration:none;">Sign In</a>
+            <a th:href="@{/register}" class="tab-btn" style="text-align:center;text-decoration:none;">Register</a>
+        </div>
+
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="admin@mosqueflow.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <div class="demo-hint">
+            <strong>Demo Accounts (after running SQL seed):</strong><br>
+            Admin: <code>admin@mosqueflow.com</code> / <code>admin123</code><br>
+            Member: <code>member@mosqueflow.com</code> / <code>member123</code>
+        </div>
+    </div>
+</div>
+</body>
+</html>

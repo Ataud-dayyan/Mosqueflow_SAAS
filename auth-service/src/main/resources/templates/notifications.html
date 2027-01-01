@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements — MosqueFlow SaaS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar('notifications')}"></aside>
+
+    <main class="main-content">
+        <div id="toast" class="toast hidden"></div>
+
+        <header class="page-header">
+            <div>
+                <h1>Announcements &amp; Notifications</h1>
+                <p>Simple in-app mosque announcements (Notification-Service :8085).</p>
+            </div>
+        </header>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Post Announcement</h3>
+                <form id="notif-form" onsubmit="handleAddNotification(event)">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="notif-title" placeholder="e.g. Ramadan Schedule" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="notif-type">
+                            <option value="ANNOUNCEMENT">Announcement</option>
+                            <option value="EVENT">Event Update</option>
+                            <option value="DONATION">Donation Update</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea id="notif-message" rows="3" placeholder="Write your announcement..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post Announcement</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Announcement Feed</h3>
+                <div id="notifications-list" class="notif-list"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/api.js}"></script>
+<script>
+    async function loadNotifications() {
+        try {
+            const list = await apiRequest(API.NOTIFICATION);
+            document.getElementById("notifications-list").innerHTML = list.map(n => `
+                <div class="notif-item ${n.read ? "" : "unread"}">
+                    <div class="notif-header">
+                        <strong>${n.title}</strong>
+                        <span class="badge">${n.type}</span>
+                    </div>
+                    <p class="muted">${n.message}</p>
+                    ${!n.read ? `<button class="btn btn-outline btn-sm" style="margin-top:0.5rem" onclick="markRead(${n.id})">Mark as Read</button>` : ""}
+                </div>
+            `).join("");
+        } catch {
+            showToast("Could not load announcements. Start notification-service (:8085).");
+        }
+    }
+
+    async function handleAddNotification(e) {
+        e.preventDefault();
+        const payload = {
+            title: document.getElementById("notif-title").value,
+            type: document.getElementById("notif-type").value,
+            message: document.getElementById("notif-message").value
+        };
+        try {
+            await apiRequest(API.NOTIFICATION, { method: "POST", body: JSON.stringify(payload) });
+            e.target.reset();
+            showToast("Announcement posted!");
+            loadNotifications();
+        } catch (err) { showToast("Error: " + err.message); }
+    }
+
+    async function markRead(id) {
+        try {
+            await apiRequest(`${API.NOTIFICATION}/${id}/read`, { method: "PUT" });
+            loadNotifications();
+        } catch (err) { showToast("Error: " + err.message); }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadNotifications);
+</script>
+</body>
+</html>
